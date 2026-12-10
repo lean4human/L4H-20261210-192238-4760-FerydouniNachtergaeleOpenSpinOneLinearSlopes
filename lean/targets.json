@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-192238-4760-FerydouniNachtergaeleOpenSpinOneLinearSlopes",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Ferydouni and Nachtergaele conjectured that the magnitudes of the two one-sided slopes in Eq. (6.10) grow linearly with $L$ for open boundaries. Prove the following signed asymptotic formulation.\n\nFor every integer $L\\ge 2$, show that $0<D_L<3^L$. For the spacing\n$$\n\\zeta_1(\\varepsilon,L)=\\lambda_{D_L+1}(\\varepsilon,L)-\\lambda_{D_L}(\\varepsilon,L),\n$$\nshow that both one-sided slopes exist at each such $L$.\n$$\n\\mu_1^\\pm(L)=\\lim_{\\varepsilon\\to 0^\\pm}\\frac{\\zeta_1(\\varepsilon,L)-\\zeta_1(0,L)}{\\varepsilon}.\n$$\nShow that there is a real number $a\\in[1/2,1]$ for which the following two limits hold as the integer chain length $L\\to\\infty$.\n$$\n\\frac{\\mu_1^+(L)}{L}\\longrightarrow -a,\\qquad\n\\frac{\\mu_1^-(L)}{L}\\longrightarrow a.\n$$\n\nTake the one-sided perturbation limits at fixed chain length first, then divide the resulting slopes by the real value of the chain length and let the chain length tend to infinity.",
+          "title": "Ferydouni–Nachtergaele conjecture on the gap slopes of open spin-1 chains",
+          "value": "The signed limits quantify how fast the tracked spacing initially decreases on either side of zero perturbation as the open chain gets longer."
+        },
+        "zh": {
+          "statement": "Ferydouni 与 Nachtergaele 猜想，对于开边界链，式 (6.10) 中两侧斜率的绝对值都随链长 $L$ 线性增长。证明下述具体的带符号渐近结论。\n\n对每个整数 $L\\ge 2$，证明 $0<D_L<3^L$。定义所跟踪的能级间距\n$$\n\\zeta_1(\\varepsilon,L)=\\lambda_{D_L+1}(\\varepsilon,L)-\\lambda_{D_L}(\\varepsilon,L).\n$$\n证明对每个这样的 $L$，以下两个单侧极限均存在。\n$$\n\\mu_1^\\pm(L)=\\lim_{\\varepsilon\\to 0^\\pm}\\frac{\\zeta_1(\\varepsilon,L)-\\zeta_1(0,L)}{\\varepsilon}.\n$$\n证明存在同一个实数 $a\\in[1/2,1]$，使得整数链长 $L\\to\\infty$ 时有\n$$\n\\frac{\\mu_1^+(L)}{L}\\longrightarrow -a,\\qquad\n\\frac{\\mu_1^-(L)}{L}\\longrightarrow a.\n$$\n\n先固定链长取扰动的单侧极限，再把所得斜率除以转成实数的链长并令链长趋于无穷。",
+          "title": "Ferydouni–Nachtergaele 开边界自旋 1 链的能级间距斜率猜想",
+          "value": "带符号的极限量化了开边界链加长时，所跟踪能级间距在零扰动两侧的初始下降速率。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Robert Ferydouni",
+          "Bruno Nachtergaele"
+        ],
+        "locator": "§6.2.1, printed and PDF p. 33, Eq. (6.10) and the paragraph that follows. In the discussion of open boundaries, the authors write “We conjecture the magnitude of μ₁±(L) grows linearly in L.” Table 2 and Fig. 5 on pp. 33–34 give finite-size data. The perturbation is Eq. (6.9), p. 32. The open-chain bonds are fixed by §2.1, Eq. (2.5), p. 4.",
+        "path": "README.md",
+        "prior_credit": "Robert Ferydouni and Bruno Nachtergaele formulated the open-chain conjecture and provided finite-size data. Trureturing formalized a strengthening at revision 5f1bb01d92f79c036c93b564d2a7931573620ef4. Its result establishes the two signed limits with the same positive coefficient.",
+        "revision": "812c886eb63f0bb0e2a3d6308fefdb9693b9710b",
+        "sha256": "635b5fe2cdb286eb90fd137a372cc9a32a22d556646b7b665a210a4377acac99"
+      },
+      "state": "preparing",
+      "target_digest": "c1d57804fdcd042bf9b1ba8caaedba10abd3ff41322fcb0a53dc9592bc86cff8"
+    }
+  }
 }
