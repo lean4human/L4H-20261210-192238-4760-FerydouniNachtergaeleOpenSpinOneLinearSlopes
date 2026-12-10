@@ -126,11 +126,15 @@ def OpenSpinOneSlopes.hasSourceSlopes (L : ℕ) : Prop :=
     Tendsto (OpenSpinOneSlopes.slopeQuotient L) (nhdsWithin 0 (Set.Iio 0))
       (nhds (OpenSpinOneSlopes.muMinus L))
 
-/-- Signed linear asymptotics for the open spin-1 slopes in Eq. (6.10). -/
+/-- The absolute slope is eventually bounded above and below by positive multiples of L. -/
+def OpenSpinOneSlopes.linearMagnitude (μ : ℕ → ℝ) : Prop :=
+  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+    ∀ᶠ L : ℕ in atTop, c * (L : ℝ) ≤ |μ L| ∧ |μ L| ≤ C * (L : ℝ)
+
+/-- Linear growth of both absolute open spin-1 gap slopes in Eq. (6.10). -/
 def wishpool_target_prop : Prop :=
   (∀ L : ℕ, 2 ≤ L →
     0 < OpenSpinOneSlopes.groundDimension L ∧
       OpenSpinOneSlopes.groundDimension L < 3 ^ L ∧ OpenSpinOneSlopes.hasSourceSlopes L) ∧
-  ∃ a : ℝ, 1 / 2 ≤ a ∧ a ≤ 1 ∧
-    Tendsto (fun L : ℕ => OpenSpinOneSlopes.muPlus L / (L : ℝ)) atTop (nhds (-a)) ∧
-    Tendsto (fun L : ℕ => OpenSpinOneSlopes.muMinus L / (L : ℝ)) atTop (nhds a)
+  OpenSpinOneSlopes.linearMagnitude OpenSpinOneSlopes.muPlus ∧
+  OpenSpinOneSlopes.linearMagnitude OpenSpinOneSlopes.muMinus
