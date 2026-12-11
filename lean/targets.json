@@ -24,6 +24,30 @@
           "value": "两侧斜率绝对值 $|\\mu_1^\\pm(L)|$ 的线性增长刻画了开边界自旋 $1$ 链变长时，所跟踪能级间距对零扰动两侧的初始响应幅度。"
         }
       },
+      "review": {
+        "boundary_cases": "At length two the open chain has one bond. The quotient at zero is excluded by strict half-line filters. The eventual statement on natural lengths can discard lengths below two.",
+        "correspondence": {
+          "conclusion": "For every admissible length both ranks are valid and both one-sided limits exist. Each slope magnitude eventually lies between positive multiples of length, with separately quantified constants.",
+          "correspondence": "Lean converts the source one-based ranks to zero-based indices. It takes the signed difference quotient at fixed length before taking the length asymptotics. The eventual bounds formalize the paper’s prose statement of linear growth.",
+          "definitions": "The complex spin-one tensor product is indexed by base-three magnetic words. The open-bond interaction consists of the singlet projection minus the real perturbation times the total-spin-one projection. The unperturbed kernel dimension fixes the adjacent ordered ranks.",
+          "hypotheses": "The chain has open boundaries and natural length at least two. The real perturbation is close to zero, and the source bound on its absolute value holds eventually in each one-sided filter.",
+          "reviewer": "site-review-dcDExpyFIs8k_y1pvr2hSFI6WWYqrRf1n6uYL3gbZqE",
+          "scope": "The conjecture covers derivatives at zero for the open spin-one model. The paper separately discusses fixed nonzero perturbations and analogous numerical data. The signed ratios and the common coefficient belong to the prior solution.",
+          "source_statement": "Ferydouni and Nachtergaele, arXiv:2609.38074v1, section 6.2.1, page 33, Eq. (6.10) and lines 12–17, conjecture linear growth in length for the magnitudes of both one-sided slopes of the open spin-one chain."
+        },
+        "dependencies": "The model and ordered gap come from Eqs. (2.1)–(2.5), (6.4), (6.9) and (6.10). Mathlib supplies the spectral and limit constructions. Trureturing supplies the pinned prior solution.",
+        "domains": "The lengths are natural numbers, the perturbation is real, and the Hamiltonian is a Hermitian complex matrix on a finite space of dimension three to the length.",
+        "evidence": {
+          "audit_sha256": "e5324b6b1c925e6b7bd7bd811ac7e707de92d3c2e45366e407299662458e037e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4c720778b6569e9ba068854d561668d91ce0f69cee86752dd56dfac5a430dd78"
+        },
+        "nonvacuity": "The length domain is unbounded. The fully polarized vector lies in the unperturbed kernel, while a first-bond singlet has positive energy expectation. Both real half-line filters at zero are nontrivial.",
+        "preparer": "site-publication-bfb6ca7b1449e555cd3d0726ef0b82980cb15ac8",
+        "reviewer": "site-review-dcDExpyFIs8k_y1pvr2hSFI6WWYqrRf1n6uYL3gbZqE",
+        "source_sha256": "0f8afd03c08f5fa12fdc2ffbc23eac8452088520e63e02c361f1e1c63f9b4b49",
+        "target_digest": "2d292e9a1cd99c4e88b01ed32fa9f0495715254a49cdc0aac83d8e510218ce88"
+      },
       "source": {
         "authors": [
           "Robert Ferydouni",
@@ -35,7 +59,7 @@
         "revision": "bfb6ca7b1449e555cd3d0726ef0b82980cb15ac8",
         "sha256": "0f8afd03c08f5fa12fdc2ffbc23eac8452088520e63e02c361f1e1c63f9b4b49"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "2d292e9a1cd99c4e88b01ed32fa9f0495715254a49cdc0aac83d8e510218ce88"
     }
   }

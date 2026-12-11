@@ -1,0 +1,100 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $L\\ge 2$ be an integer and consider the spin-$1$ chain on $(\\mathbb{C}^3)^{\\otimes L}$ with open boundaries. Let $P^{(j)}_{x,x+1}$ denote the orthogonal projection onto total spin $j$ on sites $x$ and $x+1$, acting as the identity on the other sites. For real $\\varepsilon$ with $|\\varepsilon|<1$, set\n$$\nH_1(\\varepsilon,L)=\\sum_{x=1}^{L-1}\\bigl(P^{(0)}_{x,x+1}-\\varepsilon P^{(1)}_{x,x+1}\\bigr).\n$$",
+      "id": "open-chain-hamiltonian",
+      "lean_fragment": "noncomputable def OpenSpinOneSlopes.hamiltonian (L : ℕ) (ε : ℝ) :\n    Matrix (OpenSpinOneSlopes.ChainIndex L) (OpenSpinOneSlopes.ChainIndex L) ℂ :=\n  ∑ i : Fin (L - 1),\n    (OpenSpinOneSlopes.bondOperator L i OpenSpinOneSlopes.pairP0 -\n      (ε : ℂ) • OpenSpinOneSlopes.bondOperator L i OpenSpinOneSlopes.pairP1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The unperturbed Hamiltonian is positive semidefinite and has ground energy zero. Write $D_L=\\dim_{\\mathbb{C}}\\ker H_1(0,L)$ for its ground-state degeneracy. List the eigenvalues of $H_1(\\varepsilon,L)$ with multiplicity in nondecreasing order as $\\lambda_1(\\varepsilon,L)\\le\\cdots\\le\\lambda_{3^L}(\\varepsilon,L)$.",
+      "id": "ground-dimension-and-ordered-spectrum",
+      "lean_fragment": "/-- Eigenvalues in increasing order, counted with multiplicity. -/\nnoncomputable def OpenSpinOneSlopes.eigenvaluesIncreasing (L : ℕ) (ε : ℝ)\n    (k : Fin (3 ^ L)) : ℝ :=\n  (OpenSpinOneSlopes.hamiltonian_hermitian L ε).eigenvalues₀\n    (Fin.cast (by simp [OpenSpinOneSlopes.ChainIndex]) (Fin.rev k))\n\nnoncomputable def OpenSpinOneSlopes.orderedEigenvalue (L : ℕ) (ε : ℝ) (k : ℕ) : ℝ :=\n  if hk : k < 3 ^ L then OpenSpinOneSlopes.eigenvaluesIncreasing L ε ⟨k, hk⟩ else 0\n\nnoncomputable def OpenSpinOneSlopes.groundDimension (L : ℕ) : ℕ :=\n  Module.finrank ℂ (LinearMap.ker (Matrix.toLin' (OpenSpinOneSlopes.hamiltonian L 0)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove the conjecture of Ferydouni and Nachtergaele for the open spin-$1$ chain. For each integer $L\\ge 2$, verify $0<D_L<3^L$ and define the tracked spacing\n$$\n\\zeta_1(\\varepsilon,L)=\\lambda_{D_L+1}(\\varepsilon,L)-\\lambda_{D_L}(\\varepsilon,L).\n$$",
+      "id": "valid-ranks-and-tracked-spacing",
+      "lean_fragment": "/-- The two one-based ranks D_L and D_L + 1 become D_L - 1 and D_L. -/\nnoncomputable def OpenSpinOneSlopes.zeta (ε : ℝ) (L : ℕ) : ℝ :=\n  OpenSpinOneSlopes.orderedEigenvalue L ε (OpenSpinOneSlopes.groundDimension L) -\n    OpenSpinOneSlopes.orderedEigenvalue L ε (OpenSpinOneSlopes.groundDimension L - 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that the two one-sided limits at fixed $L$ exist,\n$$\n\\mu_1^\\pm(L)=\\lim_{\\varepsilon\\to 0^\\pm}\\frac{\\zeta_1(\\varepsilon,L)-\\zeta_1(0,L)}{\\varepsilon}.\n$$",
+      "id": "both-fixed-length-one-sided-limits",
+      "lean_fragment": "noncomputable def OpenSpinOneSlopes.slopeQuotient (L : ℕ) (ε : ℝ) : ℝ :=\n  (OpenSpinOneSlopes.zeta ε L - OpenSpinOneSlopes.zeta 0 L) / ε\n\nnoncomputable def OpenSpinOneSlopes.muPlus (L : ℕ) : ℝ :=\n  limUnder (nhdsWithin 0 (Set.Ioi 0)) (OpenSpinOneSlopes.slopeQuotient L)\n\nnoncomputable def OpenSpinOneSlopes.muMinus (L : ℕ) : ℝ :=\n  limUnder (nhdsWithin 0 (Set.Iio 0)) (OpenSpinOneSlopes.slopeQuotient L)\n\ndef OpenSpinOneSlopes.hasSourceSlopes (L : ℕ) : Prop :=\n  Tendsto (OpenSpinOneSlopes.slopeQuotient L) (nhdsWithin 0 (Set.Ioi 0))\n      (nhds (OpenSpinOneSlopes.muPlus L)) ∧\n    Tendsto (OpenSpinOneSlopes.slopeQuotient L) (nhdsWithin 0 (Set.Iio 0))\n      (nhds (OpenSpinOneSlopes.muMinus L))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that the magnitude of each slope grows linearly with chain length. Here linear growth means that for each sign $\\sigma\\in\\{+,-\\}$ there are positive real constants $c_\\sigma$ and $C_\\sigma$ such that, for all sufficiently large integer $L$,\n$$\nc_\\sigma L\\le |\\mu_1^\\sigma(L)|\\le C_\\sigma L.\n$$",
+      "id": "eventual-positive-linear-bounds",
+      "lean_fragment": "/-- The absolute slope is eventually bounded above and below by positive multiples of L. -/\ndef OpenSpinOneSlopes.linearMagnitude (μ : ℕ → ℝ) : Prop :=\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧\n    ∀ᶠ L : ℕ in atTop, c * (L : ℝ) ≤ |μ L| ∧ |μ L| ≤ C * (L : ℝ)\n\n/-- Linear growth of both absolute open spin-1 gap slopes in Eq. (6.10). -/\ndef wishpool_target_prop : Prop :=\n  (∀ L : ℕ, 2 ≤ L →\n    0 < OpenSpinOneSlopes.groundDimension L ∧\n      OpenSpinOneSlopes.groundDimension L < 3 ^ L ∧ OpenSpinOneSlopes.hasSourceSlopes L) ∧\n  OpenSpinOneSlopes.linearMagnitude OpenSpinOneSlopes.muPlus ∧\n  OpenSpinOneSlopes.linearMagnitude OpenSpinOneSlopes.muMinus",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-bfb6ca7b1449e555cd3d0726ef0b82980cb15ac8",
+  "reading": {
+    "en": {
+      "contribution": "The target requires existence of both fixed-length slopes and eventual positive linear lower and upper bounds on each slope magnitude for the open spin-one model.",
+      "credit": "Robert Ferydouni and Bruno Nachtergaele posed the magnitude conjecture in arXiv:2609.38074v1. The pinned Trureturing result supplies both stronger signed limiting ratios with a shared positive magnitude.",
+      "motivation": "The singlet Hamiltonian has an exponentially degenerate ground space. The two slopes measure the initial response of the adjacent level spacing at the edge of the ground-state ranks.",
+      "statement": "Prove the conjecture of Ferydouni and Nachtergaele for the open spin-$1$ chain. For each integer $L\\ge 2$, verify $0<D_L<3^L$ and define the tracked spacing\n$$\n\\zeta_1(\\varepsilon,L)=\\lambda_{D_L+1}(\\varepsilon,L)-\\lambda_{D_L}(\\varepsilon,L).\n$$\nShow that the two one-sided limits at fixed $L$ exist,\n$$\n\\mu_1^\\pm(L)=\\lim_{\\varepsilon\\to 0^\\pm}\\frac{\\zeta_1(\\varepsilon,L)-\\zeta_1(0,L)}{\\varepsilon}.\n$$\nProve that the magnitude of each slope grows linearly with chain length. Here linear growth means that for each sign $\\sigma\\in\\{+,-\\}$ there are positive real constants $c_\\sigma$ and $C_\\sigma$ such that, for all sufficiently large integer $L$,\n$$\nc_\\sigma L\\le |\\mu_1^\\sigma(L)|\\le C_\\sigma L.\n$$",
+      "title": "Ferydouni–Nachtergaele conjecture on the gap slopes of open spin-1 chains"
+    },
+    "zh": {
+      "contribution": "目标要求开边界自旋一链在每个允许链长上两个单侧斜率均存在，并且两侧斜率绝对值各自在充分大链长具有正线性上下界。",
+      "credit": "Robert Ferydouni 与 Bruno Nachtergaele 在 arXiv:2609.38074v1 提出绝对值增长猜想。固定版本的 Trureturing 定理给出更强的两侧带符号极限，归一化斜率的极限具有共同正幅度。",
+      "motivation": "单重态哈密顿量的基态简并度随链长指数增长。两侧斜率刻画扰动从零出发时、基态空间对应的能级秩边缘处相邻能级间距的初始变化。",
+      "statement": "证明 Ferydouni 与 Nachtergaele 关于开边界自旋 $1$ 链的猜想。对每个整数 $L\\ge 2$，验证 $0<D_L<3^L$，并定义所跟踪的能级间距\n$$\n\\zeta_1(\\varepsilon,L)=\\lambda_{D_L+1}(\\varepsilon,L)-\\lambda_{D_L}(\\varepsilon,L).\n$$\n证明固定 $L$ 时，以下两个单侧极限均存在。\n$$\n\\mu_1^\\pm(L)=\\lim_{\\varepsilon\\to 0^\\pm}\\frac{\\zeta_1(\\varepsilon,L)-\\zeta_1(0,L)}{\\varepsilon}.\n$$\n证明两侧斜率的绝对值各自随链长线性增长。这里的线性增长指对每个符号 $\\sigma\\in\\{+,-\\}$，都存在正实数 $c_\\sigma$ 和 $C_\\sigma$，使得对所有充分大的整数 $L$，\n$$\nc_\\sigma L\\le |\\mu_1^\\sigma(L)|\\le C_\\sigma L.\n$$",
+      "title": "Ferydouni–Nachtergaele 开边界自旋 1 链的能级间距斜率猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-192238-4760-FerydouniNachtergaeleOpenSpinOneLinearSlopes",
+  "review_scope": {
+    "boundary_cases": "At length two the open chain has one bond. The quotient at zero is excluded by strict half-line filters. The eventual statement on natural lengths can discard lengths below two.",
+    "correspondence": {
+      "conclusion": "For every admissible length both ranks are valid and both one-sided limits exist. Each slope magnitude eventually lies between positive multiples of length, with separately quantified constants.",
+      "correspondence": "Lean converts the source one-based ranks to zero-based indices. It takes the signed difference quotient at fixed length before taking the length asymptotics. The eventual bounds formalize the paper’s prose statement of linear growth.",
+      "definitions": "The complex spin-one tensor product is indexed by base-three magnetic words. The open-bond interaction consists of the singlet projection minus the real perturbation times the total-spin-one projection. The unperturbed kernel dimension fixes the adjacent ordered ranks.",
+      "hypotheses": "The chain has open boundaries and natural length at least two. The real perturbation is close to zero, and the source bound on its absolute value holds eventually in each one-sided filter.",
+      "reviewer": "site-review-dcDExpyFIs8k_y1pvr2hSFI6WWYqrRf1n6uYL3gbZqE",
+      "scope": "The conjecture covers derivatives at zero for the open spin-one model. The paper separately discusses fixed nonzero perturbations and analogous numerical data. The signed ratios and the common coefficient belong to the prior solution.",
+      "source_statement": "Ferydouni and Nachtergaele, arXiv:2609.38074v1, section 6.2.1, page 33, Eq. (6.10) and lines 12–17, conjecture linear growth in length for the magnitudes of both one-sided slopes of the open spin-one chain."
+    },
+    "dependencies": "The model and ordered gap come from Eqs. (2.1)–(2.5), (6.4), (6.9) and (6.10). Mathlib supplies the spectral and limit constructions. Trureturing supplies the pinned prior solution.",
+    "domains": "The lengths are natural numbers, the perturbation is real, and the Hamiltonian is a Hermitian complex matrix on a finite space of dimension three to the length.",
+    "nonvacuity": "The length domain is unbounded. The fully polarized vector lies in the unperturbed kernel, while a first-bond singlet has positive energy expectation. Both real half-line filters at zero are nontrivial.",
+    "preparer": "site-publication-bfb6ca7b1449e555cd3d0726ef0b82980cb15ac8",
+    "reviewer": "site-review-dcDExpyFIs8k_y1pvr2hSFI6WWYqrRf1n6uYL3gbZqE",
+    "source_sha256": "0f8afd03c08f5fa12fdc2ffbc23eac8452088520e63e02c361f1e1c63f9b4b49",
+    "target_digest": "2d292e9a1cd99c4e88b01ed32fa9f0495715254a49cdc0aac83d8e510218ce88"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Robert Ferydouni",
+      "Bruno Nachtergaele"
+    ],
+    "locator": "§6.2.1, printed and PDF p. 33, Eq. (6.10) and the next paragraph, lines 4–19. In the open-boundary discussion the authors write, “We conjecture the magnitude of $\\mu_1^\\pm(L)$ grows linearly in $L$.” Table 2 (p. 33) and Fig. 5 (p. 34) give finite-size evidence.",
+    "path": "README.md",
+    "prior_credit": "Robert Ferydouni and Bruno Nachtergaele posed the conjecture about both absolute slopes and reported finite-size data. At revision 5f1bb01d92f79c036c93b564d2a7931573620ef4, Trureturing proves the stronger signed limits $\\mu_1^+(L)/L\\to-a$ and $\\mu_1^-(L)/L\\to a$ with a common $a\\in[1/2,1]$. This implies both linear-growth bounds.",
+    "revision": "bfb6ca7b1449e555cd3d0726ef0b82980cb15ac8",
+    "sha256": "0f8afd03c08f5fa12fdc2ffbc23eac8452088520e63e02c361f1e1c63f9b4b49"
+  },
+  "source_digest": "0f8afd03c08f5fa12fdc2ffbc23eac8452088520e63e02c361f1e1c63f9b4b49",
+  "sources": {
+    "README.md": {
+      "sha256": "0f8afd03c08f5fa12fdc2ffbc23eac8452088520e63e02c361f1e1c63f9b4b49"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators InnerProductSpace\nopen Filter Matrix\n\nabbrev OpenSpinOneSlopes.PairIndex := Fin 3 × Fin 3\nabbrev OpenSpinOneSlopes.ChainIndex (L : ℕ) := Fin (3 ^ L)\n\n/-- Magnetic word coordinates in the order -1, 0, 1, most significant first. -/\ndef OpenSpinOneSlopes.digit {L : ℕ} (x : OpenSpinOneSlopes.ChainIndex L)\n    (k : Fin L) : Fin 3 :=\n  ⟨x.val / 3 ^ (L - 1 - k.val) % 3, Nat.mod_lt _ (by decide)⟩\n\nnoncomputable def OpenSpinOneSlopes.singlet (p : OpenSpinOneSlopes.PairIndex) : ℂ :=\n  if p.1.val + p.2.val = 2 then (-1 : ℂ) ^ p.1.val else 0\n\nnoncomputable def OpenSpinOneSlopes.pairP0 :\n    Matrix OpenSpinOneSlopes.PairIndex OpenSpinOneSlopes.PairIndex ℂ :=\n  (1 / 3 : ℂ) • vecMulVec OpenSpinOneSlopes.singlet (star OpenSpinOneSlopes.singlet)\n\nnoncomputable def OpenSpinOneSlopes.magneticWeight (i : Fin 3) : ℂ :=\n  (i.val : ℂ) - 1\n\n/-- Matrix of the total spin Casimir on two spin-1 sites. -/\nnoncomputable def OpenSpinOneSlopes.pairCasimir :\n    Matrix OpenSpinOneSlopes.PairIndex OpenSpinOneSlopes.PairIndex ℂ := fun a b =>\n  (if a = b then\n    4 + 2 * OpenSpinOneSlopes.magneticWeight a.1 * OpenSpinOneSlopes.magneticWeight a.2\n   else 0) +\n  (if a.1.val = b.1.val + 1 ∧ a.2.val + 1 = b.2.val then 2 else 0) +\n  (if a.1.val + 1 = b.1.val ∧ a.2.val = b.2.val + 1 then 2 else 0)\n\n/-- Orthogonal projection onto the total spin-1 subspace. -/\nnoncomputable def OpenSpinOneSlopes.pairP1 :\n    Matrix OpenSpinOneSlopes.PairIndex OpenSpinOneSlopes.PairIndex ℂ :=\n  let E := LinearMap.ker\n    (Matrix.toEuclideanLin OpenSpinOneSlopes.pairCasimir - (2 : ℂ) • LinearMap.id)\n  Matrix.toEuclideanLin.symm E.starProjection.toLinearMap\n\nprivate theorem OpenSpinOneSlopes.pairP0_hermitian : OpenSpinOneSlopes.pairP0.IsHermitian := by\n  unfold OpenSpinOneSlopes.pairP0\n  apply Matrix.IsHermitian.smul\n  · simp [Matrix.IsHermitian]\n  · simp [IsSelfAdjoint]\n\nprivate theorem OpenSpinOneSlopes.pairP1_hermitian : OpenSpinOneSlopes.pairP1.IsHermitian := by\n  apply Matrix.isSymmetric_toEuclideanLin_iff.mp\n  unfold OpenSpinOneSlopes.pairP1\n  rw [LinearEquiv.apply_symm_apply]\n  exact Submodule.starProjection_isSymmetric _\n\nnoncomputable def OpenSpinOneSlopes.bondOperator (L : ℕ) (i : Fin (L - 1))\n    (P : Matrix OpenSpinOneSlopes.PairIndex OpenSpinOneSlopes.PairIndex ℂ) :\n    Matrix (OpenSpinOneSlopes.ChainIndex L) (OpenSpinOneSlopes.ChainIndex L) ℂ :=\n  fun x y =>\n    if (∀ k : Fin L, k ≠ ⟨i.val, by omega⟩ → k ≠ ⟨i.val + 1, by omega⟩ →\n        OpenSpinOneSlopes.digit x k = OpenSpinOneSlopes.digit y k) then\n      P (OpenSpinOneSlopes.digit x ⟨i.val, by omega⟩,\n         OpenSpinOneSlopes.digit x ⟨i.val + 1, by omega⟩)\n        (OpenSpinOneSlopes.digit y ⟨i.val, by omega⟩,\n         OpenSpinOneSlopes.digit y ⟨i.val + 1, by omega⟩)\n    else 0\n\n/-- Open-chain Hamiltonian from Eq. (6.9). -/\nnoncomputable def OpenSpinOneSlopes.hamiltonian (L : ℕ) (ε : ℝ) :\n    Matrix (OpenSpinOneSlopes.ChainIndex L) (OpenSpinOneSlopes.ChainIndex L) ℂ :=\n  ∑ i : Fin (L - 1),\n    (OpenSpinOneSlopes.bondOperator L i OpenSpinOneSlopes.pairP0 -\n      (ε : ℂ) • OpenSpinOneSlopes.bondOperator L i OpenSpinOneSlopes.pairP1)\n\nprivate theorem OpenSpinOneSlopes.bond_hermitian (L : ℕ) (i : Fin (L - 1))\n    (P : Matrix OpenSpinOneSlopes.PairIndex OpenSpinOneSlopes.PairIndex ℂ)\n    (hP : P.IsHermitian) : (OpenSpinOneSlopes.bondOperator L i P).IsHermitian := by\n  apply Matrix.IsHermitian.ext\n  intro x y\n  unfold OpenSpinOneSlopes.bondOperator\n  have hc :\n      (∀ k : Fin L, k ≠ ⟨i.val, by omega⟩ → k ≠ ⟨i.val + 1, by omega⟩ →\n        OpenSpinOneSlopes.digit y k = OpenSpinOneSlopes.digit x k) ↔\n      (∀ k : Fin L, k ≠ ⟨i.val, by omega⟩ → k ≠ ⟨i.val + 1, by omega⟩ →\n        OpenSpinOneSlopes.digit x k = OpenSpinOneSlopes.digit y k) := by\n    constructor <;> intro h k h₁ h₂ <;> exact (h k h₁ h₂).symm\n  simp only [hc]\n  split_ifs\n  · exact hP.apply _ _\n  · simp\n\nprivate theorem OpenSpinOneSlopes.hamiltonian_hermitian (L : ℕ) (ε : ℝ) :\n    (OpenSpinOneSlopes.hamiltonian L ε).IsHermitian := by\n  unfold OpenSpinOneSlopes.hamiltonian\n  apply isSelfAdjoint_sum\n  intro i hi\n  exact (OpenSpinOneSlopes.bond_hermitian L i _ OpenSpinOneSlopes.pairP0_hermitian).sub\n    ((OpenSpinOneSlopes.bond_hermitian L i _ OpenSpinOneSlopes.pairP1_hermitian).smul\n      (by simp [IsSelfAdjoint]))\n\n/-- Eigenvalues in increasing order, counted with multiplicity. -/\nnoncomputable def OpenSpinOneSlopes.eigenvaluesIncreasing (L : ℕ) (ε : ℝ)\n    (k : Fin (3 ^ L)) : ℝ :=\n  (OpenSpinOneSlopes.hamiltonian_hermitian L ε).eigenvalues₀\n    (Fin.cast (by simp [OpenSpinOneSlopes.ChainIndex]) (Fin.rev k))\n\nnoncomputable def OpenSpinOneSlopes.orderedEigenvalue (L : ℕ) (ε : ℝ) (k : ℕ) : ℝ :=\n  if hk : k < 3 ^ L then OpenSpinOneSlopes.eigenvaluesIncreasing L ε ⟨k, hk⟩ else 0\n\nnoncomputable def OpenSpinOneSlopes.groundDimension (L : ℕ) : ℕ :=\n  Module.finrank ℂ (LinearMap.ker (Matrix.toLin' (OpenSpinOneSlopes.hamiltonian L 0)))\n\n/-- The two one-based ranks D_L and D_L + 1 become D_L - 1 and D_L. -/\nnoncomputable def OpenSpinOneSlopes.zeta (ε : ℝ) (L : ℕ) : ℝ :=\n  OpenSpinOneSlopes.orderedEigenvalue L ε (OpenSpinOneSlopes.groundDimension L) -\n    OpenSpinOneSlopes.orderedEigenvalue L ε (OpenSpinOneSlopes.groundDimension L - 1)\n\nnoncomputable def OpenSpinOneSlopes.slopeQuotient (L : ℕ) (ε : ℝ) : ℝ :=\n  (OpenSpinOneSlopes.zeta ε L - OpenSpinOneSlopes.zeta 0 L) / ε\n\nnoncomputable def OpenSpinOneSlopes.muPlus (L : ℕ) : ℝ :=\n  limUnder (nhdsWithin 0 (Set.Ioi 0)) (OpenSpinOneSlopes.slopeQuotient L)\n\nnoncomputable def OpenSpinOneSlopes.muMinus (L : ℕ) : ℝ :=\n  limUnder (nhdsWithin 0 (Set.Iio 0)) (OpenSpinOneSlopes.slopeQuotient L)\n\ndef OpenSpinOneSlopes.hasSourceSlopes (L : ℕ) : Prop :=\n  Tendsto (OpenSpinOneSlopes.slopeQuotient L) (nhdsWithin 0 (Set.Ioi 0))\n      (nhds (OpenSpinOneSlopes.muPlus L)) ∧\n    Tendsto (OpenSpinOneSlopes.slopeQuotient L) (nhdsWithin 0 (Set.Iio 0))\n      (nhds (OpenSpinOneSlopes.muMinus L))\n\n/-- The absolute slope is eventually bounded above and below by positive multiples of L. -/\ndef OpenSpinOneSlopes.linearMagnitude (μ : ℕ → ℝ) : Prop :=\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧\n    ∀ᶠ L : ℕ in atTop, c * (L : ℝ) ≤ |μ L| ∧ |μ L| ≤ C * (L : ℝ)\n\n/-- Linear growth of both absolute open spin-1 gap slopes in Eq. (6.10). -/\ndef wishpool_target_prop : Prop :=\n  (∀ L : ℕ, 2 ≤ L →\n    0 < OpenSpinOneSlopes.groundDimension L ∧\n      OpenSpinOneSlopes.groundDimension L < 3 ^ L ∧ OpenSpinOneSlopes.hasSourceSlopes L) ∧\n  OpenSpinOneSlopes.linearMagnitude OpenSpinOneSlopes.muPlus ∧\n  OpenSpinOneSlopes.linearMagnitude OpenSpinOneSlopes.muMinus\n",
+    "state": "preparing",
+    "target_digest": "2d292e9a1cd99c4e88b01ed32fa9f0495715254a49cdc0aac83d8e510218ce88"
+  },
+  "target_id": "proposition"
+}

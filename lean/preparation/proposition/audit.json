@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At the first allowable length there is one bond. The last bond joins the last two sites, and the open sum ends there.",
+      "clause": "open-chain-hamiltonian",
+      "conclusion": "Each local projection acts as the identity off its two sites. The coefficient of the spin-one projection is minus the perturbation, and the sum contains exactly the open bonds.",
+      "definitions": "Base-three magnetic words encode the tensor factors. The singlet coefficients are plus one, minus one, plus one. The total-spin-one subspace is the eigenvalue-two eigenspace of the pair Casimir.",
+      "dependencies": "Paper Eqs. (2.1)–(2.5) and (6.4) specify the spin representation, bonds and projectors. Eq. (6.9) specifies the perturbation. Hermiticity uses reality of its scalar.",
+      "hypotheses": "The sites carry spin one over the complex numbers with open boundaries. Extending the affine Hamiltonian to all real parameters preserves its values on the paper’s interval around zero.",
+      "nonvacuity": "A chain of length two has a nine-dimensional complex space and a nonempty interaction sum, so the stated domain already realizes the local model.",
+      "quantifiers": "Each integer length at least two determines all its adjacent open bonds, and one real perturbation parameter is used throughout the chain.",
+      "scope_and_credit": "Ferydouni and Nachtergaele specify this Hamiltonian. The frozen Lean definitions implement its open spin-one specialization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At length two the sole unperturbed bond is a rank-one projection on dimension nine. The kernel dimension is eight and multiplicities are retained.",
+      "clause": "ground-dimension-and-ordered-spectrum",
+      "conclusion": "The list is nondecreasing. Fin.rev reverses the decreasing Hermitian eigenvalue order and preserves the number of entries and their multiplicities.",
+      "definitions": "The sum of singlet projections has ground energy zero. Consequently the ground-state degeneracy is the complex kernel dimension, represented by Module.finrank.",
+      "dependencies": "Paper page 4 establishes zero ground energy. Page 9 introduces the degeneracy just before Theorem 2.6. Page 33 uses the ranks in the full ordered spectrum.",
+      "hypotheses": "The unperturbed open-chain Hamiltonian is positive semidefinite and annihilates the fully polarized vector. The real perturbed sum is Hermitian.",
+      "nonvacuity": "The fully polarized state is a nonzero kernel element. A state with a singlet on the first bond has positive energy expectation, so the unperturbed kernel is proper.",
+      "quantifiers": "For each length the spectrum lists all eigenvalues with multiplicity. The ground-space dimension is always evaluated at zero perturbation.",
+      "scope_and_credit": "The paper authors supply the degeneracy convention. The Lean indexing makes the finite list order explicit and keeps all repeated eigenvalues.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The positive lower rank bound prevents natural-number underflow. The strict upper bound ensures the higher index is below the list length.",
+      "clause": "valid-ranks-and-tracked-spacing",
+      "conclusion": "The tracked spacing subtracts the lower ordered eigenvalue at index D_L minus one from the higher ordered eigenvalue at index D_L.",
+      "definitions": "The source’s one-based ranks D_L and D_L plus one are the zero-based indices D_L minus one and D_L used in the frozen Lean definition.",
+      "dependencies": "Page 33, lines 4–5, gives the ranked spacing. The formula uses the eigenvalue ordering and unperturbed kernel dimension defined in the previous clause.",
+      "hypotheses": "A positive kernel dimension and a strict upper bound by the full state-space dimension place both indices in the actual spectrum.",
+      "nonvacuity": "At length two the zero-based indices are seven and eight, both in the nine-element spectrum. The source definition tracks this adjacent pair.",
+      "quantifiers": "Both rank bounds are required for every natural length at least two, and the ranks used by the gap are the same for each perturbation parameter.",
+      "scope_and_credit": "The authors specify the spacing adjacent to the unperturbed ranks. This is the spacing tracked even when the perturbation splits the original ground-state sector.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Length two is included. The quotient value at epsilon equal to zero is excluded by the strictly one-sided neighborhoods.",
+      "clause": "both-fixed-length-one-sided-limits",
+      "conclusion": "Both Tendsto statements are required, so the two selected values are actual limits. The left quotient retains its negative denominator.",
+      "definitions": "The numerator is the difference between the perturbed spacing and the spacing at zero. The quotient divides by the signed real perturbation and limUnder selects a candidate from each filter.",
+      "dependencies": "The obligation uses the ranked spacing and page 33 Eq. (6.10). The Lean definition has separate nhdsWithin filters for the two sides.",
+      "hypotheses": "Set.Ioi and Set.Iio give strict half-lines and therefore punctured filters. Each filter eventually lies in the source interval from minus one to one.",
+      "nonvacuity": "Both real half-neighborhood filters at zero are nontrivial, and the preceding rank clauses ensure that each quotient uses actual spectral values.",
+      "quantifiers": "Every allowed length is held fixed while the perturbation approaches zero from the right and from the left.",
+      "scope_and_credit": "The source authors define the fixed-length derivatives. The frozen statement makes existence of both derivatives explicit for each eligible length.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The two sides can choose different positive constants and length thresholds. The separate fixed-length requirements still begin at length two.",
+      "clause": "eventual-positive-linear-bounds",
+      "conclusion": "The positive lower multiple is at most the slope magnitude and the magnitude is at most the positive upper multiple, simultaneously for each eventual length.",
+      "definitions": "The sequence in each linearMagnitude is the absolute value of the selected one-sided slope. The atTop filter gives the eventual lengths in each clause.",
+      "dependencies": "The conjecture is on page 33, lines 16–17. The pinned prior solution gives signed limiting ratios with positive common magnitude, which yield both pairs of bounds.",
+      "hypotheses": "Both sides use the same model and have their limits from the fixed-length clause. Any finite initial segment can be omitted for the growth comparison.",
+      "nonvacuity": "The lengths are unbounded, and each strictly positive lower constant precludes a bounded magnitude from satisfying the required inequality.",
+      "quantifiers": "For each perturbation side separately there exist two positive real constants, followed by bounds for all sufficiently large natural lengths.",
+      "scope_and_credit": "Ferydouni and Nachtergaele conjecture magnitude growth. The eventual positive bounds formalize that wording, and the stronger signed convergence and coefficient interval are credited to Trureturing.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4c720778b6569e9ba068854d561668d91ce0f69cee86752dd56dfac5a430dd78",
+  "repository": "lean4human/L4H-20261210-192238-4760-FerydouniNachtergaeleOpenSpinOneLinearSlopes",
+  "reviewer_operation": "site-review-dcDExpyFIs8k_y1pvr2hSFI6WWYqrRf1n6uYL3gbZqE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Page 33, Eq. (6.10) and its following paragraph define both fixed-length slopes and give the conjecture about their magnitudes. Equations (2.1)–(2.5), (6.4) and (6.9) determine the open spin-one model. Both frozen languages and Lean require valid ranks, both limits at every length at least two, and two eventual positive linear bounds for each magnitude. The fixed nonzero perturbation expectation and periodic comparisons concern distinct limits or models. The stronger common signed ratios are credited to the pinned prior solution.",
+  "source_digest": "0f8afd03c08f5fa12fdc2ffbc23eac8452088520e63e02c361f1e1c63f9b4b49",
+  "target_id": "proposition"
+}
