@@ -2,7 +2,71 @@
 import Target
 import D5.S3.Quantum.SpinChains.FerydouniNachtergaeleLinearSlopes
 
-open Filter
+open Filter Matrix Trureturing.Quantum
+
+namespace OpenSpinOneSlopes
+
+private theorem pairP0_eq : pairP0 = FerydouniNachtergaeleLinearSlopes.pairP0 := by
+  rfl
+
+private theorem pairCasimir_eq : pairCasimir = FN27269.pairCasimir := by
+  rfl
+
+private theorem pairP1_eq : pairP1 = FerydouniNachtergaeleLinearSlopes.pairP1 := by
+  have hspace :
+      LinearMap.ker (Matrix.toEuclideanLin pairCasimir - (2 : ℂ) • LinearMap.id) =
+        Module.End.eigenspace (Matrix.toEuclideanLin FN27269.pairCasimir) (2 : ℂ) := by
+    simp only [pairCasimir_eq, Module.End.eigenspace_def, Module.End.one_eq_id]
+  unfold pairP1 FerydouniNachtergaeleLinearSlopes.pairP1
+  exact congrArg (fun E : Submodule ℂ (EuclideanSpace ℂ PairIndex) =>
+    Matrix.toEuclideanLin.symm E.starProjection.toLinearMap) hspace
+
+private theorem bondOperator_eq (L : ℕ) (i : Fin (L - 1))
+    (P : Matrix PairIndex PairIndex ℂ) :
+    bondOperator L i P = FerydouniNachtergaeleLinearSlopes.bondOperator L i P := by
+  rfl
+
+private theorem hamiltonian_eq (L : ℕ) (ε : ℝ) :
+    hamiltonian L ε = FerydouniNachtergaeleLinearSlopes.hamiltonian L ε := by
+  simp only [hamiltonian, FerydouniNachtergaeleLinearSlopes.hamiltonian,
+    bondOperator_eq, pairP0_eq, pairP1_eq]
+
+private theorem eigenvaluesIncreasing_eq (L : ℕ) (ε : ℝ) (k : ChainIndex L) :
+    eigenvaluesIncreasing L ε k =
+      FerydouniNachtergaeleLinearSlopes.eigenvaluesIncreasing L ε k := by
+  have eigenvalue_eq {A B : Matrix (ChainIndex L) (ChainIndex L) ℂ}
+      (h : A = B) (hA : A.IsHermitian) (hB : B.IsHermitian)
+      (j : Fin (Fintype.card (ChainIndex L))) : hA.eigenvalues₀ j = hB.eigenvalues₀ j := by
+    subst B
+    rfl
+  unfold eigenvaluesIncreasing FerydouniNachtergaeleLinearSlopes.eigenvaluesIncreasing
+  exact eigenvalue_eq (hamiltonian_eq L ε) _ _ _
+
+private theorem orderedEigenvalue_eq (L : ℕ) (ε : ℝ) (k : ℕ) :
+    orderedEigenvalue L ε k = FerydouniNachtergaeleLinearSlopes.orderedEigenvalue L ε k := by
+  by_cases hk : k < 3 ^ L <;>
+    simp only [orderedEigenvalue, FerydouniNachtergaeleLinearSlopes.orderedEigenvalue,
+      dif_pos, dif_neg, hk, eigenvaluesIncreasing_eq]
+
+private theorem groundDimension_eq (L : ℕ) :
+    groundDimension L = FerydouniNachtergaeleLinearSlopes.groundDimension L := by
+  simp only [groundDimension, FerydouniNachtergaeleLinearSlopes.groundDimension, hamiltonian_eq]
+
+private theorem slopeQuotient_eq (L : ℕ) :
+    slopeQuotient L = FerydouniNachtergaeleLinearSlopes.slopeQuotient L := by
+  funext ε
+  simp only [slopeQuotient, FerydouniNachtergaeleLinearSlopes.slopeQuotient,
+    zeta, FerydouniNachtergaeleLinearSlopes.zeta, groundDimension_eq, orderedEigenvalue_eq]
+
+private theorem muPlus_eq : muPlus = FerydouniNachtergaeleLinearSlopes.muPlus := by
+  funext L
+  simp only [muPlus, FerydouniNachtergaeleLinearSlopes.muPlus, slopeQuotient_eq]
+
+private theorem muMinus_eq : muMinus = FerydouniNachtergaeleLinearSlopes.muMinus := by
+  funext L
+  simp only [muMinus, FerydouniNachtergaeleLinearSlopes.muMinus, slopeQuotient_eq]
+
+end OpenSpinOneSlopes
 
 private theorem linearMagnitude_of_tendsto_ratio (μ : ℕ → ℝ) (b : ℝ)
     (hb : 0 < |b|)
@@ -23,19 +87,19 @@ private theorem linearMagnitude_of_tendsto_ratio (μ : ℕ → ℝ) (b : ℝ)
   exact ⟨((lt_div_iff₀ hLpos).mp hlo).le, ((div_lt_iff₀ hLpos).mp hhi).le⟩
 
 theorem wishpool_solution : wishpool_target_prop := by
-  -- Reuse the previous signed settlement for the same model.
-  have hstrong :
-      (∀ L : ℕ, 2 ≤ L →
-        0 < OpenSpinOneSlopes.groundDimension L ∧
-          OpenSpinOneSlopes.groundDimension L < 3 ^ L ∧ OpenSpinOneSlopes.hasSourceSlopes L) ∧
-      ∃ a : ℝ, 1 / 2 ≤ a ∧ a ≤ 1 ∧
-        Tendsto (fun L : ℕ => OpenSpinOneSlopes.muPlus L / (L : ℝ)) atTop (nhds (-a)) ∧
-        Tendsto (fun L : ℕ => OpenSpinOneSlopes.muMinus L / (L : ℝ)) atTop (nhds a) := by
-    change Trureturing.Quantum.FerydouniNachtergaeleLinearSlopes.claim
-    exact Trureturing.Quantum.FerydouniNachtergaeleLinearSlopes.result
+  have hstrong := FerydouniNachtergaeleLinearSlopes.result
+  unfold FerydouniNachtergaeleLinearSlopes.claim at hstrong
   obtain ⟨hslopes, a, ha, _, hp, hm⟩ := hstrong
   have ha_pos : 0 < a := by linarith
-  refine ⟨hslopes, linearMagnitude_of_tendsto_ratio OpenSpinOneSlopes.muPlus (-a) ?_ hp,
-    linearMagnitude_of_tendsto_ratio OpenSpinOneSlopes.muMinus a ?_ hm⟩
-  · simpa [abs_neg, abs_of_pos ha_pos] using ha_pos
-  · simpa [abs_of_pos ha_pos] using ha_pos
+  have ha_abs : 0 < |a| := by simpa only [abs_of_pos ha_pos] using ha_pos
+  have hneg_abs : 0 < |-a| := by simpa only [abs_neg] using ha_abs
+  unfold wishpool_target_prop
+  refine ⟨?_, ?_, ?_⟩
+  · intro L hL
+    simpa only [OpenSpinOneSlopes.groundDimension_eq, OpenSpinOneSlopes.hasSourceSlopes,
+      FerydouniNachtergaeleLinearSlopes.hasSourceSlopes, OpenSpinOneSlopes.slopeQuotient_eq,
+      OpenSpinOneSlopes.muPlus_eq, OpenSpinOneSlopes.muMinus_eq] using hslopes L hL
+  · simpa only [OpenSpinOneSlopes.muPlus_eq] using
+      linearMagnitude_of_tendsto_ratio FerydouniNachtergaeleLinearSlopes.muPlus (-a) hneg_abs hp
+  · simpa only [OpenSpinOneSlopes.muMinus_eq] using
+      linearMagnitude_of_tendsto_ratio FerydouniNachtergaeleLinearSlopes.muMinus a ha_abs hm
